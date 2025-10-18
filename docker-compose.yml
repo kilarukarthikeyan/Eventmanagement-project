@@ -1,0 +1,46 @@
+version: "3.8"
+
+services:
+  # ---------- Frontend (React) ----------
+  frontend:
+    build:
+      context: ./event_managment_frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: always
+
+  # ---------- Backend (Spring Boot) ----------
+  backend:
+    build:
+      context: ./event_managment_backend-main
+      dockerfile: Dockerfile
+    container_name: spring_backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/eventflow
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Klu@1123
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      - mysql
+    restart: always
+
+  # ---------- MySQL Database ----------
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_db
+    environment:
+      MYSQL_ROOT_PASSWORD: Klu@1123
+      MYSQL_DATABASE: eventflow
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: always
+
+volumes:
+  mysql_data:
